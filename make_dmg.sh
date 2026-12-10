@@ -55,21 +55,28 @@ ln -s /Applications "${STAGING}/Applications"
 
 # The window layout — 600x400, 128px icons, app on the left and Applications on the
 # right — ships as a captured .DS_Store rather than by driving Finder at release time.
-# Finder scripting is too unreliable to sit in a release path (on macOS 27 it silently
-# ignores a background picture set that way), and a fixture makes every build identical.
+# Finder scripting is too unreliable to sit in a release path, and a fixture makes every
+# build identical.
 # Recapture with Tools/capture_dmg_layout.sh if the window should change.
 [ -f "Resources/dmg/DS_Store" ] && cp "Resources/dmg/DS_Store" "${STAGING}/.DS_Store"
+# The background picture (Tools/make_dmg_background.swift) only shows on an HFS+ volume —
+# Finder ignores it on APFS — and the fixture finds it at /.background/background.tiff on
+# a volume named like this one, so keep -fs HFS+, the volume name and that path together.
+if [ -f "Resources/dmg/background.tiff" ]; then
+  mkdir "${STAGING}/.background"
+  cp "Resources/dmg/background.tiff" "${STAGING}/.background/background.tiff"
+fi
 
 echo "Creating ${DMG_PATH}..."
 rm -f "${DMG_PATH}"
 # hdiutil, not `diskutil image create from`: on macOS 27 diskutil silently leaves the
 # staging folder's .DS_Store out of the image, so the window layout above never shipped.
-# An APFS volume in LZFSE (ULFO) keeps it; HFS+ zlib images of app folders came out
-# corrupt on macOS 27.0.1. hdiutil prints a deprecation warning; it is harmless.
+# An HFS+ volume (needed for the background picture) in LZFSE (ULFO) keeps it; HFS+ zlib
+# images of app folders came out corrupt on macOS 27.0.1, so never UDZO. hdiutil prints a deprecation warning; it is harmless.
 hdiutil create -quiet \
   -srcfolder "${STAGING}" \
   -volname "${APP_NAME}" \
-  -fs APFS \
+  -fs HFS+ \
   -format ULFO \
   "${DMG_PATH}" 2>/dev/null
 # The layout must be in the image: check before anything is signed or published.
