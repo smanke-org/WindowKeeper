@@ -33,6 +33,11 @@ struct SettingsView: View {
                     .help("Quitting WindowKeeper asks first, so a stray ⌘Q doesn't stop windows being saved and put back.")
                 Toggle("Show in Dock", isOn: $settings.showInDock)
                     .help("Adds a Dock icon whose right-click menu opens Settings.")
+                if !settings.showInDock {
+                    Text(AppPresence.dockNote)
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Toggle("Show in menu bar", isOn: $settings.showInMenuBar)
                 Toggle("Put in ToolHUD’s menu while ToolHUD is running", isOn: $hub.foldIntoToolHUD)
                     .help("ToolHUD shows this menu as a submenu of its own, and WindowKeeper’s icon leaves the menu bar until ToolHUD quits.")

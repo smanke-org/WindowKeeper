@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppPresence.followWindows()
         #if DEBUG
         // A test run of the agent CLI (APP_STORE): its own profiles, settings and log, and the
         // agent socket. Nothing else starts: no display, wake or app-launch observers, timers,

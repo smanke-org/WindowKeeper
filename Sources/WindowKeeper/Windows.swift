@@ -78,6 +78,7 @@ class HostedWindowController: NSObject, NSWindowDelegate {
             window.contentMaxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
         }
         if isNew { window?.center() }
+        AppPresence.willShowWindow()
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
